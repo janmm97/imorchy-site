@@ -1,5 +1,5 @@
 // Offline checks for the mobile-speed budget: every image is sized and small, icons and preloads stay small,
-// the only web font is self-hosted JetBrains Mono (Regular + Bold, swap, preloaded), and no page loads WebGL or a
+// the only web fonts are the three self-hosted families (swap; JetBrains Mono preloaded), and no page loads WebGL or a
 // render-blocking script. 2026-11 redesign: the kit lives under shared/. Run by test.mjs (part of `npm test`). No network.
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -52,21 +52,23 @@ for (const page of ["index.html"]) {
   }
 }
 
-// ── one typeface (Jan, 2026-11-24): JetBrains Mono, self-hosted Regular + Bold only, swap, preloaded on every page ──
+// ── three typefaces, self-hosted, swap: Inter (UI), Atkinson Hyperlegible Next (reading), JetBrains Mono (code).
+// The B&W Glass design replaces the JetBrains-Mono-only rule of 2026-11-24. This stays an exact list: nothing else may load. ──
 {
   const css = read("shared/site.css");
   const faces = css.match(/@font-face\s*\{[^}]*\}/g) || [];
-  assert.equal(faces.length, 2, "two @font-face rules");
+  assert.equal(faces.length, 4, "four @font-face rules");
   for (const face of faces) assert.match(face, /font-display:\s*swap/, `swap: ${face.slice(0, 80)}`);
   const urls = [...css.matchAll(/url\("?([^")]+\.woff2)"?\)/g)].map((m) => m[1]).sort();
-  assert.deepEqual(urls, ["/shared/fonts/JetBrainsMono-Bold.woff2", "/shared/fonts/JetBrainsMono-Regular.woff2"], "only the two JetBrains Mono files are downloaded");
+  assert.deepEqual(urls, ["AtkinsonHyperlegibleNext", "Inter", "JetBrainsMono-Bold", "JetBrainsMono-Regular"].map((f) => `/shared/fonts/${f}.woff2`), "only these four files are downloaded");
   assert.doesNotMatch(read("shared/blog.css"), /@font-face|url\([^)]*\.woff/, "blog.css downloads no other font");
-  for (const f of fs.readdirSync(SITE + "shared/fonts")) assert.match(f, /^(JetBrainsMono-(Regular|Bold)\.woff2|OFL-JetBrainsMono\.txt)$/, `unexpected font file ${f}`);
+  for (const f of fs.readdirSync(SITE + "shared/fonts")) assert.match(f, /^((JetBrainsMono-(Regular|Bold)|Inter|AtkinsonHyperlegibleNext)\.woff2|OFL-(JetBrainsMono|Inter|AtkinsonHyperlegibleNext)\.txt)$/, `unexpected font file ${f}`);
   for (const w of ["Regular", "Bold"]) assert.ok(fs.statSync(SITE + `shared/fonts/JetBrainsMono-${w}.woff2`).size < 32 * 1024, `JetBrainsMono-${w} under 32 KB`);
+  for (const [f, kb] of [["Inter", 50], ["AtkinsonHyperlegibleNext", 36]]) assert.ok(fs.statSync(SITE + `shared/fonts/${f}.woff2`).size < kb * 1024, `${f} under ${kb} KB`);
   for (const page of pages) for (const w of ["Regular", "Bold"])
     assert.match(read(page), new RegExp(`<link rel="preload" href="/shared/fonts/JetBrainsMono-${w}\\.woff2" as="font" type="font/woff2" crossorigin\\s*/?>`), `${page} preloads JetBrains Mono ${w}`);
 }
-ok("every font is JetBrains Mono from /shared/fonts, under 32 KB, font-display: swap, and preloaded on every page");
+ok("only Inter, Atkinson Hyperlegible Next and JetBrains Mono load, from /shared/fonts, within size, font-display: swap; JetBrains Mono preloaded");
 
 // ── no WebGL, no import map, no render-blocking script on any page ──
 for (const page of pages) {
