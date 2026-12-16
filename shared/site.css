@@ -872,7 +872,7 @@ h1,.h2,h3{text-wrap:balance}
 .bw-btn{--bh:var(--h-btn);position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border:0;border-radius:var(--r-sm);background:var(--surface);color:var(--text-1);box-shadow:inset 0 0 0 1px var(--hairline-strong);font-size:var(--fs-row);font-weight:500;line-height:1;white-space:nowrap;text-decoration:none;transition:background-color var(--dur-1) var(--ease-out),transform var(--dur-1) var(--ease-out),box-shadow var(--dur-1) var(--ease-out)}
 .bw-btn:hover{background:var(--surface-2)}
 .bw-btn:active{transform:var(--press)}
-.bw-btn:focus-visible{box-shadow:var(--ring)}
+.bw-page.bw-page :focus-visible{box-shadow:var(--ring)} /* outranks every button and card shadow below; .bw-band has its own */
 .bw-btn.primary{background:var(--primary);color:var(--on-primary);box-shadow:none}
 .bw-btn.primary:hover{background:var(--primary-hover)}
 .bw-btn.primary:active{background:var(--primary-active)}
@@ -911,7 +911,6 @@ h1,.h2,h3{text-wrap:balance}
 .bw-label{font-size:var(--fs-meta);line-height:var(--lh-meta);font-weight:500;color:var(--text-1)}
 .bw-input,select.bw-input,textarea.bw-input{inline-size:100%;min-height:44px;padding:10px 12px;border:1px solid var(--hairline-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-1);font-size:16px;line-height:22px;transition:box-shadow var(--dur-1) var(--ease-out)}
 .bw-input::placeholder{color:var(--text-3);opacity:1}
-.bw-input:focus-visible{box-shadow:var(--ring)}
 .bw-input[aria-invalid=true]{border-width:2px;padding:9px 11px}
 @media (min-width:1024px){
   .bw-input{min-height:var(--h-input);padding:8px 12px}
@@ -921,7 +920,6 @@ h1,.h2,h3{text-wrap:balance}
 .bw-tabs [role=tab]{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:0;background:none;color:var(--text-2);font-size:var(--fs-row);font-weight:500;white-space:nowrap;box-shadow:inset 0 -2px 0 transparent;border-radius:var(--r-xs) var(--r-xs) 0 0}
 .bw-tabs [role=tab]:hover{color:var(--text-1)}
 .bw-tabs [role=tab][aria-selected=true]{color:var(--text-1);box-shadow:inset 0 -2px 0 var(--text-1)}
-.bw-tabs [role=tab]:focus-visible{box-shadow:var(--ring)}
 .bw-wrap{inline-size:100%;max-inline-size:var(--page-max);margin-inline:auto;padding-inline:16px}
 @media (min-width:768px){
   .bw-wrap{padding-inline:var(--gutter)}
@@ -953,6 +951,7 @@ h1,.h2,h3{text-wrap:balance}
 .bw-demo-bar{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--hairline)}
 .bw-demo-bar .bw-tabs{border:0;flex:1}
 .bw-demo-bar .bw-tabs [role=tab]{min-height:36px;font-size:var(--fs-meta)}
+@media (pointer:coarse){.bw-demo-bar .bw-tabs [role=tab]{min-height:44px;min-width:44px}}
 .bw-demo-body{display:grid;gap:14px;padding:16px;min-height:380px}
 @media (min-width:640px){
   .bw-demo-body{padding:20px}
