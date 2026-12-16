@@ -104,6 +104,7 @@ const SCRIPTS = [
   '<script type="application/ld+json">',
   '<script src="/shared/site.js" defer>',
   '<script src="/shared/demo.js" defer>',
+  '<script src="/shared/home.js" defer>',
   '<script defer src="https://static.cloudflareinsights.com/beacon.min.js"',
 ];
 for (const page of pages) {
@@ -157,11 +158,11 @@ ok(`all ${pages.length} pages: one H1, self-canonical, og image, unique title an
 // ── /pricing (Jan, 2026-11-24): four plans as text; each card passes its plan to the app's picker through
 // /go/start (main.mjs forwards plan and interval); Starter is monthly only ──
 for (const plan of ["Starter", "Solo", "Pro", "Business"]) assert.ok(pricing.includes(`<h3>${plan}</h3>`), `pricing: the ${plan} plan`);
-for (const [page, from] of [["pricing.html", "pricing"], ["index.html", "home"]]) {
-  for (const plan of SOLD)
-    assert.ok(read(page).includes(`href="/go/start?from=${from}-${plan}&amp;plan=${plan}&amp;interval=month"`), `${page}: ${plan} card links to the app's plan picker`);
-  assert.equal(read(page).match(/aria-disabled="true"><span>Coming soon<\/span>/g)?.length, SOON.length, `${page}: Pro and Business say Coming soon`);
-}
+for (const plan of SOLD)
+  assert.ok(pricing.includes(`href="/go/start?from=pricing-${plan}&amp;plan=${plan}&amp;interval=month"`), `pricing: ${plan} card links to the app's plan picker`);
+assert.equal(pricing.match(/aria-disabled="true"><span>Coming soon<\/span>/g)?.length, SOON.length, "pricing: Pro and Business say Coming soon");
+// Home carries no plans block (Jan, B&W Glass design): the plans live on /pricing only.
+assert.ok(!/interval=month|data-price/.test(read("index.html")), "home: no plan cards");
 assert.ok(!pricing.includes('data-m="$9" data-y'), "pricing: Starter has no yearly price");
 assert.match(read("shared/site.js"), /interval=' \+ \(show \? 'year' : 'month'\)/, "the Monthly/Yearly toggle switches the cards' interval");
 assert.ok(jsonLd(pricing).some((n) => n["@type"] === "FAQPage"), "pricing: FAQPage JSON-LD");
