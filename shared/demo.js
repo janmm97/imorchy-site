@@ -1,19 +1,6 @@
 (()=>{
 const S={"Operations":{"ask":"Reply to today’s 6 patient enquiries","apps":{"gmail":"Full","google-calendar":"Read"},"cap":"Operations reads the inbox, checks your calendar for free slots and drafts 6 replies.","gate":"Send 6 replies from Gmail?","log":[["GMAIL · READ","ALLOWED"],["CALENDAR · READ","ALLOWED"],["GMAIL · SEND","WAITING FOR YOU"]],"ok":"SENT · YOU APPROVED"},"Marketing":{"ask":"Draft next week’s posts from the content calendar","apps":{"notion":"Read","slack":"Full"},"cap":"Marketing reads the Notion content calendar and drafts 3 posts in your voice.","gate":"Share 3 drafts in Slack #marketing?","log":[["NOTION · READ","ALLOWED"],["NOTION · DRAFT","ALLOWED"],["SLACK · POST","WAITING FOR YOU"]],"ok":"POSTED · YOU APPROVED"},"Finance":{"ask":"Chase the 2 unpaid invoices","apps":{"stripe":"Read","gmail":"Full"},"cap":"Finance finds 2 unpaid invoices in Stripe and drafts a friendly reminder for each.","gate":"Send 2 reminders from Gmail?","log":[["STRIPE · READ","ALLOWED"],["GMAIL · DRAFT","ALLOWED"],["GMAIL · SEND","WAITING FOR YOU"]],"ok":"SENT · YOU APPROVED"},"IT":{"ask":"Triage this week’s new GitHub issues","apps":{"github":"Read","slack":"Full"},"cap":"IT reads the new issues, sorts them by urgency and writes a short summary.","gate":"Post the summary in Slack #dev?","log":[["GITHUB · READ","ALLOWED"],["SUMMARY · DRAFT","ALLOWED"],["SLACK · POST","WAITING FOR YOU"]],"ok":"POSTED · YOU APPROVED"},"Sales":{"ask":"Book follow-ups with this week’s leads","apps":{"gmail":"Read","google-calendar":"Full"},"cap":"Sales reads the lead replies and finds 3 open slots that suit both sides.","gate":"Add 3 invites to your calendar?","log":[["GMAIL · READ","ALLOWED"],["CALENDAR · READ","ALLOWED"],["CALENDAR · INVITE","WAITING FOR YOU"]],"ok":"ADDED · YOU APPROVED"}},O=["Operations","Marketing","Finance","IT","Sales"];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-/* header: dropdowns, mobile sheet, scrolled surface */
-const gn=document.querySelector('.gnav'),dds=[...document.querySelectorAll('.dd>.nl')],bg=document.querySelector('.gburger'),sh=document.getElementById('gsheet');
-const closeAll=x=>dds.forEach(b=>{if(b!==x)b.setAttribute('aria-expanded','false')});
-dds.forEach(b=>{const li=b.parentElement;let t;
- b.addEventListener('click',()=>{const o=b.getAttribute('aria-expanded')!=='true';closeAll(b);b.setAttribute('aria-expanded',String(o))});
- if(matchMedia('(hover:hover)').matches){li.addEventListener('mouseenter',()=>{clearTimeout(t);closeAll(b);b.setAttribute('aria-expanded','true')});li.addEventListener('mouseleave',()=>{t=setTimeout(()=>b.setAttribute('aria-expanded','false'),160)})}
- li.addEventListener('focusout',e=>{if(!li.contains(e.relatedTarget))b.setAttribute('aria-expanded','false')})});
-const setSheet=o=>{bg.setAttribute('aria-expanded',String(o));bg.setAttribute('aria-label',o?'Close menu':'Open menu');sh.hidden=!o};
-bg.addEventListener('click',()=>setSheet(sh.hidden));
-sh.addEventListener('click',e=>{if(e.target.closest('a'))setSheet(false)});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const open=dds.find(b=>b.getAttribute('aria-expanded')==='true');if(open){open.setAttribute('aria-expanded','false');open.focus()}if(!sh.hidden){setSheet(false);bg.focus()}});
-document.addEventListener('click',e=>{if(!e.target.closest('.dd'))closeAll()});
-const f=()=>gn.classList.toggle('scrolled',scrollY>8);f();addEventListener('scroll',f,{passive:true});
 /* demo */
 const d=document.getElementById('demo');if(!d)return;
 const ags=[...d.querySelectorAll('.ag')],apps=[...d.querySelectorAll('.apps5 li')],w1=d.querySelector('.w1'),w2=d.querySelector('.w2'),hub=d.querySelector('.hub'),askT=d.querySelector('#ask-t'),cap=d.querySelector('#cap'),gate=d.querySelector('.gate'),gq=d.querySelector('#gate-q'),logs=[...d.querySelectorAll('.log li')],pb=d.querySelector('.dpause'),bOk=d.querySelector('.gbtn.ok'),bNo=d.querySelector('.gbtn.deny');
