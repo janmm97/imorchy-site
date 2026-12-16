@@ -65,7 +65,7 @@
         $('span', b).textContent = on ? 'Done editing' : 'Edit';
       }
       if (act === 'reset') {
-        morph(box, () => { box.innerHTML = o.html || first; });
+        morph(box, () => { box.innerHTML = first; });
         $('[data-do=approve]', box).focus({ preventScroll: true });
       }
     });
