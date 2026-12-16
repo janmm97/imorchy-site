@@ -1,9 +1,10 @@
-// Home: the sample team card, the sample approval and the looping app rows. Sample data only, nothing is sent.
+// Home and the product pages: the sample team card, approvals, client tabs, access picker, huddle and the looping app rows.
+// Each part runs only where its markup is. Sample data only, nothing is sent.
 (() => {
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const $ = (s, r = document) => r.querySelector(s);
-  const SVG = { 'google-docs': 1, stripe: 1, github: 1, canva: 1 };
-  const APP = { gmail: 'Gmail', slack: 'Slack', 'google-docs': 'Google Docs', canva: 'Canva', stripe: 'Stripe', github: 'GitHub', hubspot: 'HubSpot' };
+  const SVG = { 'google-docs': 1, 'google-sheets': 1, stripe: 1, github: 1, canva: 1, instagram: 1 };
+  const APP = { gmail: 'Gmail', slack: 'Slack', 'google-docs': 'Google Docs', canva: 'Canva', stripe: 'Stripe', github: 'GitHub', hubspot: 'HubSpot', shopify: 'Shopify', instagram: 'Instagram', 'google-sheets': 'Google Sheets', 'google-calendar': 'Google Calendar', 'google-drive': 'Google Drive' };
   const esc = s => s.replace(/&/g, '&amp;');
   const ic = (id, cls = '') => `<svg class="bw-i${cls && ' ' + cls}" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#${id}"/></svg>`;
   const logo = (id, size, named) => `<span class="bw-logo ${size}" ${named ? `role="img" aria-label="${APP[id]}"` : 'aria-hidden="true"'}><img src="/shared/logos/app/${id}.${SVG[id] ? 'svg' : 'webp'}" alt="" width="24" height="24"></span>`;
@@ -76,30 +77,120 @@
     });
   };
 
-  const panel = $('#s-panel'), tabs = [...document.querySelectorAll('#s-demo [role=tab]')];
-  let now = TEAM[0];
-  const gate = () => approval($('#s-gate'), () => ({ ...now, why: true }));
-  const pick = i => {
-    now = TEAM[i];
-    tabs.forEach((t, n) => { t.setAttribute('aria-selected', String(n === i)); t.tabIndex = n === i ? 0 : -1; });
-    panel.setAttribute('aria-labelledby', tabs[i].id);
-    panel.innerHTML = body(now);
-    gate();
-    tabs[i].focus({ preventScroll: true });
-    const bar = tabs[i].parentElement; // keep the picked tab in view on a phone, without moving the page
-    bar.scrollLeft = tabs[i].offsetLeft - (bar.clientWidth - tabs[i].offsetWidth) / 2;
-  };
-  tabs.forEach((t, i) => {
+  // tabs and radios: click or arrow keys pick one
+  const arrows = (list, pick) => list.forEach((t, i) => {
     t.addEventListener('click', () => pick(i));
     t.addEventListener('keydown', e => {
-      const n = tabs.length, to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: n - 1 }[e.key];
+      const n = list.length, to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: n - 1 }[e.key];
       if (to === undefined) return;
       e.preventDefault();
       pick((to + n) % n);
     });
   });
-  gate();
-  approval($('#s-try'), () => ({ done: 'Sent to Sam (sample)' }));
+  const choose = (list, i, attr) => {
+    list.forEach((t, n) => { t.setAttribute(attr, String(n === i)); t.tabIndex = n === i ? 0 : -1; });
+    list[i].focus({ preventScroll: true });
+  };
+  const openTab = (tabs, i, panel) => {
+    choose(tabs, i, 'aria-selected');
+    panel.setAttribute('aria-labelledby', tabs[i].id);
+    const bar = tabs[i].parentElement; // keep the picked tab in view on a phone, without moving the page
+    bar.scrollLeft = tabs[i].offsetLeft - (bar.clientWidth - tabs[i].offsetWidth) / 2;
+  };
+
+  // Home: the team card
+  if ($('#s-gate')) {
+    const panel = $('#s-panel'), tabs = [...document.querySelectorAll('#s-demo [role=tab]')];
+    let now = TEAM[0];
+    const gate = () => approval($('#s-gate'), () => ({ ...now, why: true }));
+    arrows(tabs, i => {
+      now = TEAM[i];
+      panel.innerHTML = body(now);
+      gate();
+      openTab(tabs, i, panel);
+    });
+    gate();
+    approval($('#s-try'), () => ({ done: 'Sent to Sam (sample)' }));
+  }
+
+  // How It Works and Approvals: one sample approval each
+  const one = $('#s-how-gate,#s-ap-gate');
+  if (one) approval(one, () => ({ ...TEAM[0], why: true }));
+
+  // AI Agent Builder: read or full access per app
+  const acc = $('#s-b-acc');
+  if (acc) acc.querySelectorAll('[role=radiogroup]').forEach(g => {
+    const radios = [...g.querySelectorAll('[role=radio]')];
+    arrows(radios, i => {
+      choose(radios, i, 'aria-checked');
+      const full = acc.querySelectorAll('[data-v=full][aria-checked=true]').length, all = acc.querySelectorAll('[role=radiogroup]').length;
+      $('#s-b-sum').textContent = `${all - full} read only, ${full} full access. ${full ? 'Sending still waits for your Approve.' : 'With read only everywhere, this agent can look but not write.'}`;
+    });
+  });
+
+  // Workspaces: three sample clients
+  const CLIENTS = [
+    { apps: ['gmail', 'google-calendar', 'google-drive'], t: 'Bright Smile Dental', p: 'Bookings, reminders and patient replies.', own: 'Its own Gmail and Calendar' },
+    { apps: ['canva', 'instagram', 'google-sheets'], t: 'Northwind Studio', p: 'Posts, client reports and approvals.', own: 'Its own Canva and Instagram' },
+    { apps: ['shopify', 'stripe', 'gmail'], t: 'Bluebird Goods', p: 'Orders, refunds and customer email.', own: 'Its own Shopify and Stripe' }
+  ];
+  const client = $('#s-cp');
+  if (client) {
+    const tabs = [...document.querySelectorAll('#s-clients-ui [role=tab]')];
+    arrows(tabs, i => {
+      const c = CLIENTS[i];
+      client.innerHTML = `<div class="bw-logos">${c.apps.map(a => logo(a, 'md', true)).join('')}</div><h3 class="bw-t3">${c.t}</h3><p class="bw-muted">${c.p} Sample workspace.</p><ul class="bw-ticks" role="list">${[c.own, 'Its own agents and files', 'Nothing shared with other clients'].map(x => `<li>${ic('check')}<span>${x}</span></li>`).join('')}</ul>`;
+      openTab(tabs, i, client);
+    });
+  }
+
+  // Huddles: talking -> the plan -> approved, or sent back with a note
+  const hud = $('.bw-hud');
+  if (hud) {
+    const talk = hud.innerHTML;
+    const who = (rows, end = '') => `<ul role="list">${rows.map(([f, t, x]) => `<li><span class="bw-face xs" aria-hidden="true"><img src="/shared/cast/${f}-64.webp" alt="" width="64" height="64"></span><span><strong>${t}</strong> ${x}${end}</span></li>`).join('')}</ul>`;
+    const btn = (to, icon, text, cls = '') => `<button class="bw-btn${cls}" type="button" data-hud="${to}">${icon && ic(icon)}<span>${text}</span></button>`;
+    const STATE = {
+      plan: ['hand', 'Proposal ready', `<h3>The plan</h3><p>New prices start 1 February. The two renewals get a call by 9 January. Everyone else gets one email on 12 January.</p><h3>Who does what</h3>${who([['orange', 'Sales', 'Calls the two renewals and logs the answers'], ['pink', 'Marketing', 'Drafts the customer email'], ['green', 'Finance', 'Updates February invoices to the new rate']])}<h3>Still disagree on</h3><p>Finance wants no exceptions. Sales wants to keep the old price for the two renewals until April.</p><h3>Questions for you</h3><fieldset><legend>Do the two renewals keep the old price until April?</legend><label><input type="radio" name="hudq" checked> Yes <span class="bw-muted">(what they recommend)</span></label><label><input type="radio" name="hudq"> No, same date for everyone</label></fieldset>`, btn('back', 'undo', 'Send back') + btn('done', 'check', 'Approve the plan', ' primary')],
+      done: ['check', 'Approved', `<p>Each agent now does its own part as a normal task. Anything that sends or pays still stops for your approval.</p>${who([['orange', 'Sales', 'Preparing call notes for two renewals'], ['pink', 'Marketing', 'Drafting the customer email'], ['green', 'Finance', 'Preparing the February invoice changes']], ` <span class="bw-status">${ic('clock')}Working</span>`)}`, btn('talk', 'refresh', 'Start the sample again')],
+      back: ['undo', 'Sent back', '<label class="bw-label" for="s-back">What should they change?</label><textarea class="bw-input" id="s-back" rows="3">Give every customer 30 days’ notice, not just the renewals.</textarea><p class="bw-meta">They pick up where they stopped, with your note in front of them.</p>', btn('plan', '', 'Cancel') + btn('talk', '', 'Keep talking', ' primary')]
+    };
+    const toasts = document.createElement('div');
+    toasts.className = 'bw-toasts';
+    toasts.setAttribute('role', 'status');
+    $('#main').append(toasts);
+    const toast = text => {
+      toasts.innerHTML = `<div class="bw-toast"><p>${text}</p><button class="bw-btn icon sm ghost" type="button" aria-label="Dismiss">${ic('x')}</button></div>`;
+      const t = toasts.firstElementChild;
+      $('button', t).addEventListener('click', () => { t.remove(); $('#s-jump')?.focus({ preventScroll: true }); });
+      const tidy = () => t.matches(':hover,:focus-within') ? setTimeout(tidy, 2000) : t.remove();
+      setTimeout(tidy, 5000);
+    };
+    hud.addEventListener('click', e => {
+      const to = e.target.closest('[data-hud]')?.dataset.hud;
+      if (!to) return;
+      hud.innerHTML = talk;
+      if (to !== 'talk') {
+        const [icon, label, main, foot] = STATE[to], s = $('.bw-status', hud), head = $('.bw-hud-h', hud);
+        s.dataset.s = to === 'done' ? 'done' : 'waiting';
+        s.innerHTML = ic(icon) + label;
+        while (head.nextElementSibling) head.nextElementSibling.remove();
+        head.insertAdjacentHTML('afterend', `<div class="bw-hud-p">${main}</div><div class="bw-hud-f">${foot}</div>`);
+      }
+      $('#s-hud-h').focus({ preventScroll: true });
+    });
+    hud.addEventListener('submit', e => {
+      e.preventDefault();
+      const input = $('#s-jump'), text = input.value.trim();
+      if (!text) return input.focus();
+      const li = document.createElement('li');
+      li.innerHTML = `<span class="bw-face you" aria-hidden="true">${ic('user')}</span><div><strong>You</strong><p></p></div>`;
+      $('p', li).textContent = text;
+      $('#s-hud-log').append(li);
+      input.value = '';
+      toast('Added. They read it on their next turn.');
+    });
+  }
 
   // app rows: a tap stops or restarts the loop (hover and keyboard focus stop it in the CSS)
   document.querySelectorAll('.bw-mq').forEach(m => m.addEventListener('click', () => m.classList.toggle('held')));
