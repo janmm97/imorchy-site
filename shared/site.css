@@ -1021,6 +1021,7 @@ h1,.h2,h3{text-wrap:balance}
 .bw-rcpts li span{flex:1;min-width:0}
 .bw-draft{padding:14px 16px;border-radius:var(--r-sm);background:var(--surface-2);font-family:var(--f-read);white-space:pre-line}
 .bw-ask-note{display:flex;gap:8px;align-items:center;font-size:var(--fs-meta);color:var(--text-2)}
+.bw-page [hidden]{display:none!important}
 .bw-ask-foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center;padding:12px 20px;border-top:1px solid var(--hairline);background:var(--decide-wash)}
 .bw-ask-foot .bw-grow{flex:1}
 .bw-deny-why{display:grid;gap:8px;padding:0 20px 16px}

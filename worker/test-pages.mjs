@@ -207,6 +207,9 @@ const locs = [...sitemap.matchAll(/<loc>https:\/\/imorchy\.dev([^<]*)<\/loc>/g)]
 // the generated pages only: a hand page must be in the sitemap to count
 const built = build(SITE, { redesign: false }).files;
 // pages the redesign adds in a later slice; all go live together in the release PR. Remove a line when its page lands.
+// .bw-* parts set their own display, which would otherwise beat the hidden attribute (Deny left its buttons up).
+assert.match(fs.readFileSync(SITE + "/shared/site.css", "utf8"), /\.bw-page \[hidden\]\{display:none!important\}/);
+
 const PENDING = ["/how-it-works", "/agent-builder", "/workspaces", "/huddles", "/agents/miles", "/agents/stella", "/agents/sadie", "/agents/grant", "/faq"];
 for (const href of PENDING) assert.ok(!fs.existsSync(SITE + fileFor(href)), `${href} is built: take it off PENDING`);
 const homeIds = new Set([...homeHtml.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
