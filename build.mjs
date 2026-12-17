@@ -311,7 +311,7 @@ const PRODUCTS = [
 // The header shows names and roles, the footer roles only (Jan).
 const AGENTS = [
   ["miles", "Miles", "UI/UX Agent"],
-  ["stella", "Stella", "3D Motion Designer"],
+  // stella: page built and held in content/held/ until her copy is final (slice 5)
   ["sadie", "Sadie", "Senior Full Stack Engineer"],
   ["grant", "Grant", "Copywriter"],
 ].map(([id, name, role]) => [id, name, role, `/agents/${id}`]);
