@@ -35,23 +35,6 @@
     if (IO) new IntersectionObserver(es => es.forEach(e => sc.classList.toggle('off', user || !e.isIntersecting))).observe(sc);
   });
 
-  // film: sound toggle (only where Stella's audio film exists)
-  $$('[data-sound]').forEach(b => {
-    const v = b.closest('.stage').querySelector('video');
-    b.addEventListener('click', () => {
-      v.muted = !v.muted; b.setAttribute('aria-pressed', String(!v.muted));
-      b.querySelector('span').textContent = v.muted ? 'Sound on' : 'Sound off';
-      if (!v.muted) { held.delete(v); v.play().catch(() => {}); const p = b.closest('.stage').querySelector('.pause'); p && setPause(p, false, 'film'); }
-    });
-  });
-
-  // logo marquee pause
-  $$('[data-mq]').forEach(b => {
-    const mq = document.getElementById(b.dataset.mq);
-    if (reduce) { mq.classList.add('paused'); setPause(b, true, 'logo scroll'); }
-    b.addEventListener('click', () => { const p = !mq.classList.contains('paused'); mq.classList.toggle('paused', p); setPause(b, p, 'logo scroll'); });
-  });
-
   // spotlight + subtle tilt on cards (fine pointer, motion allowed)
   if (fine && !reduce) {
     $$('.bx,.spot').forEach(el => {
@@ -79,7 +62,7 @@
   });
 
   // tabs (roving, arrow keys)
-  $$('[role=tablist]').forEach(tl => {
+  $$('[role=tablist]:not(#s-demo *)').forEach(tl => {
     const tabs = $$('[role=tab]', tl);
     const sel = t => { tabs.forEach(x => { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute('aria-controls')).hidden = !on; }); };
     tabs.forEach((t, i) => { t.addEventListener('click', () => sel(t)); t.addEventListener('keydown', e => { const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!k) return; e.preventDefault(); const n = tabs[(i + k + tabs.length) % tabs.length]; sel(n); n.focus(); }); });

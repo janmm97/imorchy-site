@@ -13,7 +13,7 @@ export const PAGES = [
     type: "text/html",
     profile: "page",
     markers: [
-      "<h1 id=\"h-hero\" class=\"rv\">AI agents do the work. You approve.</h1>",
+      "<h1 id=\"h-hero\">AI agents do the work. You approve.</h1>",
       'href="/go/start?from=hero"',
       "AI agents do the work. You approve.",
       '"@type":"FAQPage"',
