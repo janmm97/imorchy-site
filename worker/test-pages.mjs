@@ -6,6 +6,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 import { build, fileFor, webpSize } from "../build.mjs";
 
@@ -168,6 +169,12 @@ assert.ok(!/interval=month|data-price/.test(read("index.html")), "home: no plan 
 assert.ok(!pricing.includes('data-m="$9" data-y'), "pricing: Starter has no yearly price");
 assert.match(read("shared/site.js"), /interval=' \+ \(show \? 'year' : 'month'\)/, "the Monthly/Yearly toggle switches the cards' interval");
 assert.ok(jsonLd(pricing).some((n) => n["@type"] === "FAQPage"), "pricing: FAQPage JSON-LD");
+// site.js runs top to bottom on an empty page: an undefined name anywhere before the header code stops the menus (2026-12-18)
+{
+  const none = { querySelector: () => null, querySelectorAll: () => [], getElementById: () => null, addEventListener() {} };
+  const mm = () => ({ matches: false, addEventListener() {} });
+  assert.doesNotThrow(() => vm.runInNewContext(read("shared/site.js"), { document: none, window: {}, matchMedia: mm }), "site.js runs without a ReferenceError");
+}
 ok("pricing: four plans, Starter and Solo link to the plan picker, Pro and Business coming soon (Yearly switches the interval), FAQPage");
 
 // ── the legal pages (Jan, 2026-11-04): indexable, a WebPage node, no draft markers, headings in order, every table in

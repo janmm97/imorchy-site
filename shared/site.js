@@ -3,6 +3,7 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
   const IO = 'IntersectionObserver' in window;
+  const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const setPause = (btn, paused, noun = 'animation') => { btn.setAttribute('aria-pressed', String(paused)); btn.setAttribute('aria-label', (paused ? 'Play ' : 'Pause ') + noun); };
 
