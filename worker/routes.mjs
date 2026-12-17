@@ -19,4 +19,5 @@ export const RUN_WORKER_FIRST = [
   "!/shared/*.png",
   "!/shared/*.webp",
   "!/shared/*.woff2",
+  "!/shared/*.txt", // font licences
 ];
