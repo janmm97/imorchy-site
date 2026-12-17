@@ -1,6 +1,10 @@
 [
-  {"path": "/", "lastmod": "2026-11-27"},
-  {"path": "/approvals", "lastmod": "2026-11-25"},
+  {"path": "/", "lastmod": "2026-12-16"},
+  {"path": "/approvals", "lastmod": "2026-12-16"},
+  {"path": "/how-it-works", "lastmod": "2026-12-16"},
+  {"path": "/agent-builder", "lastmod": "2026-12-16"},
+  {"path": "/workspaces", "lastmod": "2026-12-16"},
+  {"path": "/huddles", "lastmod": "2026-12-16"},
   {"path": "/client-workspaces", "lastmod": "2026-11-25"},
   {"path": "/agents", "lastmod": "2026-11-25"},
   {"path": "/apps", "lastmod": "2026-11-25"},

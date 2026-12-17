@@ -46,7 +46,7 @@ const pages = walk("");
 const read = (page) => fs.readFileSync(SITE + page, "utf8");
 const pathOf = (page) => (page === "index.html" ? "/" : "/" + page.replace(/\.html$/, ""));
 assert.ok(pages.includes("index.html"));
-assert.equal(pages.length, 23, "the 23 site pages");
+assert.equal(pages.length, 27, "the 27 site pages");
 
 // ── search markup backed by the page: FAQ parity, prices, no GitHub, no open-licence claim ──
 const pricing = read("pricing.html");
@@ -210,7 +210,7 @@ const built = build(SITE, { redesign: false }).files;
 // .bw-* parts set their own display, which would otherwise beat the hidden attribute (Deny left its buttons up).
 assert.match(fs.readFileSync(SITE + "/shared/site.css", "utf8"), /\.bw-page \[hidden\]\{display:none!important\}/);
 
-const PENDING = ["/how-it-works", "/agent-builder", "/workspaces", "/huddles", "/agents/miles", "/agents/stella", "/agents/sadie", "/agents/grant", "/faq"];
+const PENDING = ["/agents/miles", "/agents/stella", "/agents/sadie", "/agents/grant", "/faq"];
 for (const href of PENDING) assert.ok(!fs.existsSync(SITE + fileFor(href)), `${href} is built: take it off PENDING`);
 const homeIds = new Set([...homeHtml.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
 for (const page of pages) {
