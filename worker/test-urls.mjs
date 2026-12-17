@@ -170,8 +170,11 @@ for (const p of [`/no-such-page-${Date.now().toString(36)}`, "/no-such-dir/page"
   assert.equal(res.status, 404, p);
   assert.equal(res.headers.get("Location"), null, `${p}: no redirect`);
   for (const [name, value] of Object.entries(EXPECT_HEADERS.all)) assert.equal(res.headers.get(name), value, `${p}: ${name}`);
+  assert.match(res.headers.get("Content-Type") || "", /text\/html/, `${p}: the 404 page is HTML`);
+  assert.match(await res.text(), /We couldn’t find that page/, `${p}: the site's 404 page is the body`);
 }
-ok("an unknown path answers 404, no Location, with HSTS, nosniff and Referrer-Policy");
+assert.equal((await get(ORIGIN + "/no-such-page", {}, "HEAD")).status, 404, "HEAD of an unknown path is 404 too");
+ok("an unknown path answers 404 with the site's 404 page, no Location, with HSTS, nosniff and Referrer-Policy");
 
 // ── the content build (ADR points 1-3), on a fixture site in a temp folder ──
 const fx = fs.mkdtempSync(path.join(os.tmpdir(), "orchy-build-"));

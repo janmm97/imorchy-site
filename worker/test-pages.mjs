@@ -43,10 +43,12 @@ const walk = (dir) =>
       : e.name.endsWith(".html") && !/^google[0-9a-f]+\.html$/.test(e.name) ? [dir ? `${dir}/${e.name}` : e.name] : [],
   );
 const pages = walk("");
+// 404.html is served by the Worker for unknown paths: it is not an indexable page, so it has its own checks.
+const sitePages = pages.filter((p) => p !== "404.html");
 const read = (page) => fs.readFileSync(SITE + page, "utf8");
 const pathOf = (page) => (page === "index.html" ? "/" : "/" + page.replace(/\.html$/, ""));
 assert.ok(pages.includes("index.html"));
-assert.equal(pages.length, 30, "the 30 site pages");
+assert.equal(pages.length, 32, "the 32 site pages");
 
 // ── search markup backed by the page: FAQ parity, prices, no GitHub, no open-licence claim ──
 const pricing = read("pricing.html");
@@ -55,7 +57,7 @@ const plans = pricing.match(/<li class="plan\b/g)?.length ?? 0;
 const SOLD = ["starter", "solo"], SOON = ["pro", "business"];
 const pricingText = visibleText(pricing);
 let checked = 0, offers = 0;
-for (const page of pages) {
+for (const page of sitePages) {
   const html = read(page);
   for (const plan of SOON) assert.doesNotMatch(html, new RegExp(`/go/start\\?[^"]*plan(=|%3D)${plan}\\b`, "i"), `${page}: no checkout link for ${plan} (coming soon)`);
   const nodes = jsonLd(html);
@@ -107,7 +109,7 @@ const SCRIPTS = [
   '<script src="/shared/home.js" defer>',
   '<script defer src="https://static.cloudflareinsights.com/beacon.min.js"',
 ];
-for (const page of pages) {
+for (const page of sitePages) {
   const html = read(page);
   const url = `https://imorchy.dev${pathOf(page)}`;
   assert.equal(html.match(/<h1\b/gi)?.length, 1, `${page}: exactly one H1`);
@@ -134,7 +136,7 @@ for (const page of pages) {
 // #31: no page body links the app directly (CTAs hop through /go/start; only the header's Sign in goes to the app),
 // every WebP <img>'s width/height have the file's aspect ratio (no layout shift), and /security links the RFC 9116 contact file.
 let sized = 0;
-for (const page of pages) {
+for (const page of sitePages) {
   const html = read(page);
   const main = html.match(/<main\b[\s\S]*<\/main>/)?.[0] ?? "";
   assert.ok(!/href="https?:\/\/app\.imorchy\.dev/.test(main), `${page}: no direct app link in the page body (use /go/start?from=…)`);
@@ -157,7 +159,7 @@ ok(`all ${pages.length} pages: one H1, self-canonical, og image, unique title an
 
 // ── /pricing (Jan, 2026-11-24): four plans as text; each card passes its plan to the app's picker through
 // /go/start (main.mjs forwards plan and interval); Starter is monthly only ──
-for (const plan of ["Starter", "Solo", "Pro", "Business"]) assert.ok(pricing.includes(`<h3>${plan}</h3>`), `pricing: the ${plan} plan`);
+for (const plan of ["Starter", "Solo", "Pro", "Business"]) assert.ok(pricing.includes(`<h2 class="bw-t3">${plan}</h2>`), `pricing: the ${plan} plan`);
 for (const plan of SOLD)
   assert.ok(pricing.includes(`href="/go/start?from=pricing-${plan}&amp;plan=${plan}&amp;interval=month"`), `pricing: ${plan} card links to the app's plan picker`);
 assert.equal(pricing.match(/aria-disabled="true"><span>Coming soon<\/span>/g)?.length, SOON.length, "pricing: Pro and Business say Coming soon");
@@ -210,10 +212,10 @@ const built = build(SITE, { redesign: false }).files;
 // .bw-* parts set their own display, which would otherwise beat the hidden attribute (Deny left its buttons up).
 assert.match(fs.readFileSync(SITE + "/shared/site.css", "utf8"), /\.bw-page \[hidden\]\{display:none!important\}/);
 
-const PENDING = ["/agents/stella", "/faq"];
+const PENDING = ["/agents/stella"];
 for (const href of PENDING) assert.ok(!fs.existsSync(SITE + fileFor(href)), `${href} is built: take it off PENDING`);
 const homeIds = new Set([...homeHtml.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
-for (const page of pages) {
+for (const page of sitePages) {
   const html = read(page);
   const headers = html.match(/<header class="s-head"[\s\S]*?<\/header>/g) || [];
   const footers = html.match(/<footer\b[\s\S]*?<\/footer>/g) || [];
@@ -260,3 +262,16 @@ ok("changelog.html and feed.xml name no PR numbers and link no /pull/ pages");
 assert.ok(!visibleText("<p>Orchy asks first.</p>").includes("Orchy never asks."));
 assert.equal(visibleText("<h3>It&#39;s <b>local</b></h3><script>x</script>"), "It's local");
 ok("visibleText drops tags and scripts and decodes entities");
+
+// the 404 page: not indexed, no canonical, one H1, the normal scripts, a way home
+{
+  const nf = read("404.html");
+  assert.ok(pages.includes("404.html"), "404.html exists");
+  assert.match(nf, /<meta name="robots" content="noindex">/, "404 is noindex");
+  assert.ok(!/rel="canonical"/.test(nf), "404 has no canonical");
+  assert.ok(!/application\/ld\+json/.test(nf), "404 has no JSON-LD");
+  assert.equal((nf.match(/<h1\b/g) || []).length, 1, "404 has one H1");
+  assert.equal((nf.match(/src="\/shared\/site\.js/g) || []).length, 1, "404 loads site.js once");
+  assert.ok(nf.includes('href="/go/start?from=final"'), "404 keeps the final CTA");
+  assert.ok(!fs.readFileSync(SITE + "sitemap.xml", "utf8").includes("/404"), "404 not in the sitemap");
+}
