@@ -73,10 +73,14 @@
   const pick = (b) => {
     const y = b.dataset.bill === 'year';
     bill.forEach(x => { const on = x === b; x.setAttribute('aria-checked', String(on)); x.tabIndex = on ? 0 : -1; });
-    $$('.plan').forEach(p => {
+    $$('.plan').forEach(p => { // a card (li.plan) and its compare-table column share data-name
       const has = 'y' in p.dataset; const show = y && has;
-      p.querySelectorAll('.bw-price[data-bill]').forEach(e => { e.hidden = e.dataset.bill !== (show ? 'year' : 'month'); });
-      const go = p.querySelector('a[href*="interval="]'); if (go) go.href = go.getAttribute('href').replace(/interval=\w+/, 'interval=' + (show ? 'year' : 'month'));
+      const els = [p, ...$$('.bw-cmp-plan').filter(h => h.dataset.name === p.dataset.name)];
+      els.forEach(el => {
+        el.querySelectorAll('[data-bill]').forEach(e => { e.hidden = e.dataset.bill !== (show ? 'year' : 'month'); });
+        el.querySelectorAll('[data-when]').forEach(e => { e.hidden = e.dataset.when !== (y ? 'year' : 'month'); });
+        if (has) el.querySelectorAll('a[href*="interval="]').forEach(go => { go.href = go.getAttribute('href').replace(/interval=\w+/, 'interval=' + (show ? 'year' : 'month')); });
+      });
     });
   };
   bill.forEach((b, i) => {

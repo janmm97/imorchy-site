@@ -318,7 +318,7 @@ for (const { from, to } of REDIRECTS) {
   const next = await get(to);
   assert.equal(next.status, 200, `${to} answers 200, no second hop`);
 }
-ok("http:// and www. answer 301 with Location kept, then 200 on https://imorchy.dev; HSTS only on the https answers; /local and /claude-code-orchestrator (any spelling) 301 home");
+ok("http:// and www. answer 301 with Location kept, then 200 on https://imorchy.dev; HSTS only on the https answers; /local, /claude-code-orchestrator, /agents, /ai-agents-for-business and /ai-employees (any spelling) 301 home");
 
 // ── the "Get started" CTA hop: 302 to sign-up, `from` passed on only when it's a plain section name ──
 // /go/early-access is kept as an alias (old links and posts) and must answer exactly like /go/start.

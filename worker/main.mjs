@@ -35,7 +35,7 @@ async function video(request, env, url, ext) {
 }
 
 /** Retired v3 pages (Ruby's v4 redirect map, L2): every spelling answers one 301 to the homepage. */
-const RETIRED = /^\/(?:local|claude-code-orchestrator)(?:\.html|\/)?$/;
+const RETIRED = /^\/(?:local|claude-code-orchestrator|agents|ai-agents-for-business|ai-employees)(?:\.html|\/)?$/;
 /** Where the "Get started" CTA lands (sign-up). `from` (the page section) is passed on so the app can count sign-ups per CTA. */
 export const SIGN_UP = "https://app.imorchy.dev/";
 const SECTION = /^[a-z0-9-]{1,40}$/;
