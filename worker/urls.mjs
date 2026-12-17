@@ -52,7 +52,8 @@ export const PAGES = [
   // The legal pages and security.txt (RFC 9116): direct 200, no redirect.
   { path: "/privacy", type: "text/html", profile: "page", markers: ["<h1 id=\"h-hero\">Privacy Policy</h1>", "One Systems, Inc.", "Version 3.2"] },
   { path: "/terms", type: "text/html", profile: "page", markers: ["<h1 id=\"h-hero\">Terms of Use</h1>", "One Systems, Inc.", "Version 3.2"] },
-  { path: "/security", type: "text/html", profile: "page", markers: ["<h1 id=\"h-hero\" class=\"rv\">Where your work lives. Who sees it.</h1>"] },
+  { path: "/security", type: "text/html", profile: "page", markers: ["<h1 id=\"h-hero\">Hosted for you, one container each</h1>", "href=\"/.well-known/security.txt\""] },
+  { path: "/faq", type: "text/html", profile: "page", markers: ["<h1 id=\"h-hero\">FAQs</h1>", "What is Orchy AI?"] },
   { path: "/data-privacy", type: "text/html", profile: "page", markers: ["<h1 id=\"h-hero\">Data Privacy: DPA and sub-processors</h1>", "href=\"/dpa\"", "Version 3.1"] },
   { path: "/dpa", type: "text/html", profile: "page", markers: ["<h1 id=\"h-hero\">Data Processing Agreement (DPA)</h1>", "One Systems, Inc.", "Version 3.1"] },
   { path: "/.well-known/security.txt", type: "text/plain", markers: ["Contact:", "Expires:", "Canonical: https://imorchy.dev/.well-known/security.txt"] },
