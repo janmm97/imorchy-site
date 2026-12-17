@@ -119,4 +119,40 @@
       out.textContent = n ? `${n} shown` : 'Not listed here. 1,100+ apps connect through One.';
     });
   });
+
+  // header: two menus and the phone sheet (markup from header() in build.mjs)
+  const head = document.querySelector('.s-head'), burger = head && head.querySelector('.s-burger');
+  if (burger) {
+    const btns = $$('[aria-controls]', head), panel = b => document.getElementById(b.getAttribute('aria-controls'));
+    const isOpen = b => b.getAttribute('aria-expanded') === 'true';
+    const set = (b, open) => {
+      b.setAttribute('aria-expanded', String(open));
+      panel(b).hidden = !open;
+      if (b === burger) b.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    };
+    const closeAll = () => btns.forEach(b => set(b, false));
+    btns.forEach(b => b.addEventListener('click', () => {
+      const open = !isOpen(b);
+      closeAll();
+      set(b, open);
+      (open ? panel(b).querySelector('a') : b).focus();
+    }));
+    document.addEventListener('click', e => { if (!btns.some(b => b.contains(e.target) || panel(b).contains(e.target))) closeAll(); });
+    document.addEventListener('keydown', e => {
+      const b = btns.find(isOpen);
+      if (!b) return;
+      if (e.key === 'Escape') { set(b, false); b.focus(); }
+      // the sheet covers the page, so Tab goes round between it and its button
+      if (e.key === 'Tab' && b === burger) {
+        const last = $$('a', panel(b)).pop(), from = document.activeElement;
+        if (e.shiftKey ? from === b : from === last) { e.preventDefault(); (e.shiftKey ? last : b).focus(); }
+      }
+    });
+    // tabbing out of a menu closes it
+    head.addEventListener('focusout', e => {
+      const b = btns.find(isOpen);
+      if (b && b !== burger && e.relatedTarget && e.relatedTarget !== b && !panel(b).contains(e.relatedTarget)) set(b, false);
+    });
+    matchMedia('(min-width:900px)').addEventListener('change', closeAll);
+  }
 })();

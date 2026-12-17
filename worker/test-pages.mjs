@@ -187,7 +187,7 @@ for (const [slug, h1] of Object.entries(LEGAL)) {
   const box = html.match(/<aside class="changed"[\s\S]*?<\/aside>/)?.[0];
   assert.ok(/What changed in Version 3\.\d/.test(box ?? ""), `${slug}: "What changed" box`);
   assert.ok((box.match(/<li>/g)?.length ?? 0) <= 3, `${slug}: "What changed" box has at most 3 bullets`);
-  const rest = visibleText(html.replace(box, "").replace(/<header class="gnav"[\s\S]*?<\/header>|<footer\b[\s\S]*?<\/footer>/g, ""));
+  const rest = visibleText(html.replace(box, "").replace(/<header class="s-head"[\s\S]*?<\/header>|<footer\b[\s\S]*?<\/footer>/g, ""));
   assert.doesNotMatch(rest, /access call|booking|Calendly|Granola|Google Meet|setup call|transcript|call audio|desktop app/i, `${slug}: no call, booking or desktop-app text outside the box`);
   assert.doesNotMatch(rest, /\bMIT\b/, `${slug}: no MIT licence text`);
   assert.doesNotMatch(html, /Beauharnois/, `${slug}: no OVH city`);
@@ -200,14 +200,18 @@ ok(`legal pages: ${Object.keys(LEGAL).length} pages, indexable, WebPage JSON-LD,
 // marks only the page itself), every site link in them resolves to a built page, and the tab icon is the Orchy mark ──
 const norm = (s) => s.replace(/ aria-current="page"/g, "");
 const homeHtml = read("index.html");
-const HEADER = norm(homeHtml.match(/<header class="gnav"[\s\S]*?<\/header>/)[0]);
+const HEADER = norm(homeHtml.match(/<header class="s-head"[\s\S]*?<\/header>/)[0]);
 const FOOTER = norm(homeHtml.match(/<footer\b[\s\S]*?<\/footer>/)[0]);
 const locs = [...sitemap.matchAll(/<loc>https:\/\/imorchy\.dev([^<]*)<\/loc>/g)].map((m) => m[1]);
-const built = build(SITE).files;
+// the generated pages only: a hand page must be in the sitemap to count
+const built = build(SITE, { redesign: false }).files;
+// pages the redesign adds in a later slice; all go live together in the release PR. Remove a line when its page lands.
+const PENDING = ["/how-it-works", "/agent-builder", "/workspaces", "/huddles", "/agents/miles", "/agents/stella", "/agents/sadie", "/agents/grant", "/faq"];
+for (const href of PENDING) assert.ok(!fs.existsSync(SITE + fileFor(href)), `${href} is built: take it off PENDING`);
 const homeIds = new Set([...homeHtml.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
 for (const page of pages) {
   const html = read(page);
-  const headers = html.match(/<header class="gnav"[\s\S]*?<\/header>/g) || [];
+  const headers = html.match(/<header class="s-head"[\s\S]*?<\/header>/g) || [];
   const footers = html.match(/<footer\b[\s\S]*?<\/footer>/g) || [];
   assert.equal(headers.length, 1, `${page}: exactly one site header`);
   assert.equal(footers.length, 1, `${page}: exactly one footer`);
@@ -219,6 +223,7 @@ for (const page of pages) {
     if (/^https:\/\//.test(link) || link.startsWith("/go/") || link.startsWith("#")) continue;
     const href = link.split("#")[0] || "/";
     assert.match(href, /^\/[a-z0-9./-]*$/, `${page}: nav link ${link} is a site path`);
+    if (PENDING.includes(href)) continue;
     assert.ok(fs.existsSync(SITE + fileFor(href)) && (locs.includes(href) || built.has(fileFor(href))), `${page}: nav link ${link} resolves to a built page`);
   }
   for (const [, id] of html.matchAll(/href="\/#([^"]+)"/g)) assert.ok(homeIds.has(id), `${page}: link /#${id} has no matching id on the home page`);
