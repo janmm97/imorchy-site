@@ -404,7 +404,7 @@ ${links.map((l) => `<li>${a(l)}</li>`).join("\n")}
 </ul></nav>`,
   ).join("\n");
   return `<footer class="s-foot"><div class="wrap"><div class="foot-grid">
-<div class="brand-col">${BRAND}<p>AI agents for day-to-day work, by team.</p></div>
+<div class="brand-col">${BRAND}<p>AI agents for day-to-day work. You approve.</p></div>
 ${cols}
 </div><div class="foot-base"><span>© Orchy AI 2026</span><span>Hosted for you · Asks before it acts</span></div></div></footer>`;
 }
