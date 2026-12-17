@@ -282,38 +282,14 @@ export function generatedProblems(html) {
 }
 
 /**
- * The site footer, one source for every page (Jan, 2026-11-03): page() puts it on the generated pages and build()
- * stamps it over the one <footer> of each hand-written page in pages.json, so --check fails if any page drifts.
- * Columns are data: a new group is one more row.
+ * The site header and footer, one source for every page: build() stamps them over the one <header> and <footer> of
+ * each hand-written page in pages.json, so --check fails if any page drifts. Menus and columns are data: a new link
+ * is one more row. The menus and the phone sheet are driven by shared/site.js.
  */
-// v4 shell (kit v1.4, Miles): one header and one footer for every page. Links to pages that aren't built yet
-// The logo is orchy-main-128.webp (2.5 KB, cut from assets/orchy-main.svg): the 533 KB SVG breaks the 64 KB image budget (test-speed.mjs).
-// (SOON: /agents, /apps until lane B lands) are left out, so adding the page file turns its link on.
-let siteDir = SITE; // the folder build() is building, so header()/footer() see the same files
 export const STYLE_LINKS = '    <link rel="stylesheet" href="/css/tokens.css" />\n    <link rel="stylesheet" href="/css/components.css" />';
-const SOON = new Set(["/agents", "/apps"]); // hand pages lane B adds; never generated, so this is stable within a build
-const built = (href, site) => !SOON.has(href) || fs.existsSync(path.join(site, fileFor(href)));
-const ICONS = {
-  ws: '<rect x="2" y="2.5" width="5" height="5" rx="1"/><rect x="9" y="2.5" width="5" height="5" rx="1"/><rect x="2" y="9.5" width="5" height="4" rx="1"/><rect x="9" y="9.5" width="5" height="4" rx="1"/>',
-  ask: '<circle cx="8" cy="8" r="6"/><path d="M6.3 6.3a1.8 1.8 0 1 1 2.4 1.7c-.5.2-.7.6-.7 1.1v.4M8 11.4v.1"/>',
-  agent: '<circle cx="8" cy="6" r="2.6"/><path d="M3 14c.8-2.6 2.7-4 5-4s4.2 1.4 5 4"/>',
-  apps: '<circle cx="4.5" cy="4.5" r="2"/><circle cx="11.5" cy="4.5" r="2"/><circle cx="4.5" cy="11.5" r="2"/><circle cx="11.5" cy="11.5" r="2"/>',
-  lock: '<rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/>',
-  chev: '<path d="M4 6l4 4 4-4"/>',
-  menu: '<path d="M2.5 5h11M2.5 11h11"/>',
-  arr: '<path d="M3 8h9.5M8.5 4l4 4-4 4"/>',
-};
-const icon = (name, cls = "ic") => `<svg class="${cls}" viewBox="0 0 16 16" aria-hidden="true">${ICONS[name]}</svg>`;
-// The Features menu: exactly these five (Jan/Claire, 2026-11-17; no Teams & huddles).
-export const FEATURES = [
-  ["Client workspaces", "/client-workspaces", "ws"],
-  ["Approvals", "/approvals", "ask"],
-  ["Agents & Agent Builder", "/agents", "agent"],
-  ["Apps (One)", "/apps", "apps"],
-  ["Security", "/security", "lock"],
-];
+const ARROW = `<svg class="ic arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg>`;
 // The only scripts a page runs, both external (the CSP is script-src 'self' + the beacon host, no inline): the nav
-// module and Cloudflare Web Analytics. header() puts both on every page, so each page has exactly one beacon.
+// module and Cloudflare Web Analytics. page() puts both on every page it generates, so each page has exactly one beacon.
 // The site token is not in git (Jan, 2026-11-18: no scanner allowlist): deploy.mjs adds it to this tag from the
 // CF_BEACON_TOKEN secret at deploy time (worker/files.mjs withBeacon).
 export const NAV_JS = '<script type="module" src="/js/nav.mjs"></script>';
@@ -323,83 +299,114 @@ export const SHELL_SCRIPTS = [NAV_JS, BEACON];
 // of the hand pages, so --check fails if one drifts.
 export const CAP_COPY = "Plans from $9 a month";
 const cur = (href, p) => (href === p ? ' aria-current="page"' : "");
-const HEADER_TAG = /[ \t]*<header class="nav"[\s\S]*?<\/header>/g;
-export function header(p, site = siteDir) {
-  const items = FEATURES.filter(([, href]) => built(href, site))
-    .map(([name, href, ic]) => `              <li><a href="${href}"${cur(href, p)}><span class="mk">${icon(ic)}</span>${esc(name)}</a></li>\n`)
-    .join("");
-  return `    <header class="nav" id="top">
-      <div class="bar-in">
-        <a class="brand" href="/" aria-label="Orchy home"><img src="/assets/orchy-main-128.webp" alt="" width="28" height="28" /><span>ORCHY</span></a>
-        <nav aria-label="Main">
-          <ul class="nav-list" id="navlist">
-            <li>
-              <button class="nav-link js-only" type="button" aria-expanded="false" aria-controls="fmenu" id="fbtn">Features${icon("chev", "ic chev")}</button>
-              <a class="nav-link nojs-only" href="#site-footer">Features</a>
-              <ul class="fmenu glass" id="fmenu">
-${items}              </ul>
-            </li>
-            <li><a class="nav-link" href="/ai-agents-for-business"${cur("/ai-agents-for-business", p)}>AI agents</a></li>
-            <li><a class="nav-link" href="/#how">How it works</a></li>
-            <li><a class="nav-link" href="/pricing"${cur("/pricing", p)}>Pricing</a></li>
-            <li><a class="nav-link" href="/blog"${cur("/blog", p)}>Blog</a></li>
-          </ul>
-        </nav>
-        <div class="nav-end">
-          <a class="btn btn-sm" href="/go/start?from=nav">Get started</a>
-          <button class="menu js-only" type="button" aria-expanded="false" aria-controls="navlist" id="mbtn">${icon("menu")}<span class="t">Menu</span><span class="sr"> (site menu)</span></button>
-          <a class="menu nojs-only" href="#site-footer">Menu</a>
-        </div>
-      </div>
-      ${NAV_JS}
-      ${BEACON}
-    </header>`;
+
+// icon, title, line, address
+const PRODUCTS = [
+  ["steps", "How It Works", "Ask, agents work, you approve", "/how-it-works"],
+  ["robot", "AI Agent Builder", "Describe a job, get an agent", "/agent-builder"],
+  ["shield", "Approvals", "Nothing goes out without your yes", "/approvals"],
+  ["workspaces", "Workspaces", "One per client, never mixed", "/workspaces"],
+  ["huddle", "Huddles", "Agents agree on a plan first", "/huddles"],
+];
+// The header shows names and roles, the footer roles only (Jan).
+const AGENTS = [
+  ["miles", "Miles", "UI/UX Agent"],
+  // stella: page built and held in content/held/ until her copy is final (slice 5)
+  ["sadie", "Sadie", "Senior Full Stack Engineer"],
+  ["grant", "Grant", "Copywriter"],
+].map(([id, name, role]) => [id, name, role, `/agents/${id}`]);
+const MORE = [
+  ["plug", "Apps", "/apps"],
+  ["coins", "Pricing", "/pricing"],
+  ["question", "FAQ", "/faq"],
+];
+const SIGN_IN = "https://app.imorchy.dev/";
+const START = "/go/start?from=nav";
+
+const icon = (id, cls = "i") => `<svg class="${cls}" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#${id}"/></svg>`;
+const face = (id) =>
+  `<span class="face" aria-hidden="true"><img src="/shared/cast/${id}-64.webp" alt="" width="22" height="22" loading="lazy"></span>`;
+const BRAND =
+  '<a class="brand" href="/" aria-label="Orchy home"><span class="mark"><img src="/shared/orchy-main-128.webp" alt="" width="22" height="22"></span><span aria-hidden="true">Orchy</span></a>';
+
+const HEADER_TAG = /<header class="s-head"[\s\S]*?<\/header>/;
+export function header(p) {
+  const rows = (items, art) =>
+    items
+      .map(([id, title, line, href]) => `<a href="${href}"${cur(href, p)}>${art(id)}<span>${esc(title)}<span class="sr">: </span><small>${esc(line)}</small></span></a>`)
+      .join("\n");
+  const products = rows(PRODUCTS, icon);
+  const agents = rows(AGENTS, face);
+  const menu = (id, label, items) =>
+    `<div class="nav-dd"><button class="nav-btn" type="button" aria-expanded="false" aria-controls="${id}">${label}${icon("down")}</button><div class="menu" id="${id}" hidden>
+${items}
+</div></div>`;
+  return `<header class="s-head"><div class="wrap">
+${BRAND}
+<nav class="s-nav" aria-label="Main">
+${menu("s-m-product", "Products", products)}
+${menu("s-m-agents", "Agents", agents)}
+${MORE.map(([, text, href]) => `<a href="${href}"${cur(href, p)}>${text}</a>`).join("\n")}
+</nav>
+<div class="s-cta"><a class="btn ghost" href="${SIGN_IN}">Sign in</a><a class="btn primary" href="${START}">Get started</a></div>
+<button class="btn ghost s-burger" type="button" aria-expanded="false" aria-controls="s-sheet" aria-label="Open menu">${icon("menu")}${icon("close")}</button>
+</div>
+<nav class="s-sheet" id="s-sheet" aria-label="Menu" hidden>
+<h2>Products</h2>
+${products}
+<h2>Agents</h2>
+${agents}
+<h2>More</h2>
+${MORE.map(([id, text, href]) => `<a href="${href}"${cur(href, p)}>${icon(id)}<span>${text}</span></a>`).join("\n")}
+<div class="btns"><a class="btn" href="${SIGN_IN}">Sign in</a><a class="btn primary" href="${START}">Get started</a></div>
+</nav></header>`;
 }
 
 export const FOOTER_COLUMNS = [
+  { id: "s-f-products", heading: "Products", links: [...PRODUCTS.map(([, title, , href]) => [title, href]), ...MORE.map(([, text, href]) => [text, href])] },
+  { id: "s-f-agents", heading: "Agents", links: AGENTS.map(([, , role, href]) => [role, href]) },
   {
-    id: "f-prod",
-    heading: "Product",
-    links: [["AI agents", "/ai-agents-for-business"], ["How it works", "/#how"], ["Client workspaces", "/client-workspaces"], ["Approvals", "/approvals"], ["Agents & Builder", "/agents"], ["Apps (One)", "/apps"], ["Pricing", "/pricing"]],
+    id: "s-f-security",
+    heading: "Security",
+    links: [["Security", "/security"], ["Data privacy", "/data-privacy"], ["DPA", "/dpa"], ["Privacy", "/privacy"], ["Terms", "/terms"]],
   },
-  { id: "f-sec", heading: "Security", links: [["Security", "/security"], ["Data privacy", "/data-privacy"], ["DPA", "/dpa"]] },
-  { id: "f-co", heading: "Company", links: [["Blog", "/blog"], ["Changelog", "/changelog"]] },
-  { id: "f-leg", heading: "Legal", links: [["Privacy", "/privacy"], ["Terms", "/terms"]] },
   {
-    id: "f-fol",
+    id: "s-f-company",
+    heading: "Company",
+    links: [
+      ["Blog", "/blog"],
+      ["Changelog", "/changelog"],
+      ["Grok Bot alternatives", "/alternatives/grok-bot"],
+      ["Dots vs Grok Bot", "/compare/openai-dots-vs-grok-bot"],
+      ["Sign in", SIGN_IN],
+    ],
+  },
+  {
+    id: "s-f-follow",
     heading: "Follow",
     links: [
-      ["Facebook", "https://www.facebook.com/OrchyAI/"],
-      ["X", "https://x.com/OrchyAI"],
-      ["Instagram", "https://www.instagram.com/orchyai/"],
-      ["YouTube", "https://www.youtube.com/@orchy-ai"],
+      ["Facebook", "https://www.facebook.com/OrchyAI/", "facebook"],
+      ["X", "https://x.com/OrchyAI", "x"],
+      ["Instagram", "https://www.instagram.com/orchyai/", "instagram"],
+      ["YouTube", "https://www.youtube.com/@orchy-ai", "youtube"],
     ],
   },
 ];
-const FOOTER_TAG = /[ \t]*<footer\b[\s\S]*?<\/footer>/g;
-export function footer(p, site = siteDir) {
-  const a = (text, href) =>
-    /^https:/.test(href)
-      ? `<a href="${href}" target="_blank" rel="noopener noreferrer">${esc(text)}<span class="sr"> (opens in a new tab)</span></a>`
+const FOOTER_TAG = /<footer\b[\s\S]*?<\/footer>/;
+export function footer(p) {
+  const a = ([text, href, logo]) =>
+    logo
+      ? `<a href="${href}" target="_blank" rel="noopener noreferrer"><span class="logo" aria-hidden="true"><img src="/shared/logos/${logo}.svg" alt="" width="12" height="12" loading="lazy"></span>${esc(text)}<span class="sr"> (opens in a new tab)</span></a>`
       : `<a href="${href}"${cur(href, p)}>${esc(text)}</a>`;
   const cols = FOOTER_COLUMNS.map(
-    ({ id, heading, links }) =>
-      `          <nav aria-labelledby="${id}"><h2 id="${id}">${esc(heading)}</h2><ul>\n${links
-        .filter(([, href]) => built(href, site))
-        .map(([text, href]) => `            <li>${a(text, href)}</li>\n`)
-        .join("")}          </ul></nav>\n`,
-  );
-  return `    <footer class="site" id="site-footer">
-      <div class="wrap">
-        <div class="fcols">
-          <div class="fb">
-            <a class="brand" href="/" aria-label="Orchy home"><img src="/assets/orchy-main-128.webp" alt="" width="28" height="28" /><span>ORCHY</span></a>
-            <p class="tagline">AI agents for day-to-day work, by team.</p>
-          </div>
-${cols.join("")}        </div>
-        <div class="fbot"><span>© Orchy AI 2026</span></div>
-      </div>
-    </footer>`;
+    ({ id, heading, links }) => `<nav aria-labelledby="${id}"><h2 id="${id}">${esc(heading)}</h2><ul>
+${links.map((l) => `<li>${a(l)}</li>`).join("\n")}
+</ul></nav>`,
+  ).join("\n");
+  return `<footer class="s-foot"><div class="wrap"><div class="foot-grid">
+<div class="brand-col">${BRAND}<p>AI agents for day-to-day work. You approve.</p></div>
+${cols}
+</div><div class="foot-base"><span>© Orchy AI 2026</span><span>Hosted for you · Asks before it acts</span></div></div></footer>`;
 }
 
 const ld = (data) => JSON.stringify(data, null, 2).replace(/</g, "\\u003c").replace(/^/gm, "      ");
@@ -439,6 +446,8 @@ ${STYLE_LINKS}
   <body class="page-read">
     <a class="skip" href="#main">Skip to content</a>
 ${header(p)}
+${NAV_JS}
+${BEACON}
 ${
   main ||
   `    <main id="main" class="reading">
@@ -476,7 +485,7 @@ function blogIndex(list) {
         </div>
       </header>
       <div class="wrap">
-      <article class="lead-card"><a class="glass" href="${lead.path}"><span class="feat">${img(lead, { eager: true })}</span><span class="lead-text"><span class="tag">${esc(lead.tag)}</span><h3>${esc(lead.title)}</h3><p class="meta">${meta(lead)}</p><p class="excerpt">${esc(lead.description)}</p><span class="read">Read the post ${icon("arr", "ic arr")}</span></span></a></article>
+      <article class="lead-card"><a class="glass" href="${lead.path}"><span class="feat">${img(lead, { eager: true })}</span><span class="lead-text"><span class="tag">${esc(lead.tag)}</span><h3>${esc(lead.title)}</h3><p class="meta">${meta(lead)}</p><p class="excerpt">${esc(lead.description)}</p><span class="read">Read the post ${ARROW}</span></span></a></article>
 ${rest.length ? `      <section class="more" aria-labelledby="more-h">\n${grid(rest)}\n      </section>\n` : ""}      </div>
     </main>`;
 }
@@ -505,7 +514,7 @@ ${html}
             <span class="label"><span data-cap>${CAP_COPY}</span></span>
             <h2 id="cta-h">Run routine work with agents, <span class="hl">keep the final say.</span></h2>
             <p class="lede">Orchy AI asks before it sends, posts or deletes. For VAs and agencies with several clients.</p>
-            <a class="btn" href="/go/start?from=blog">Get started ${icon("arr", "ic arr")}</a>
+            <a class="btn" href="/go/start?from=blog">Get started ${ARROW}</a>
             <p class="note">Monthly or yearly. AI credit included in every plan.</p>
           </div>
         </div>
@@ -593,7 +602,6 @@ function entries(site, kind, today, problems) {
  */
 // "today" (only for the not-after-today check) is the UTC date, like CI's clock; a post dated tomorrow in UTC waits a day.
 export function build(site = SITE, { today = new Date().toISOString().slice(0, 10), redesign = REDESIGN } = {}) {
-  siteDir = site;
   const problems = [];
   const files = new Map();
   const pages = [];
@@ -612,8 +620,8 @@ export function build(site = SITE, { today = new Date().toISOString().slice(0, 1
     else {
       const html = lf(fs.readFileSync(file, "utf8"));
       seoProblems(html, p).forEach((m) => problems.push(`${fileFor(p)}: ${m}`));
-      // The 2026-11 redesign ships every page whole (its own header, footer and styles under /shared/): build.mjs
-      // checks hand pages but no longer rewrites them.
+      // Hand pages keep their own body; only the shared header and footer are stamped (test-pages.mjs checks each has both).
+      if (redesign) files.set(fileFor(p), html.replace(HEADER_TAG, () => header(p)).replace(FOOTER_TAG, () => footer(p)));
     }
     if (!realDate(lastmod) || lastmod > today) problems.push(`content/pages.json: ${p} lastmod ${lastmod} isn't a real date up to today`);
     sitemap.push({ path: p, lastmod });

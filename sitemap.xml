@@ -2,18 +2,42 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://imorchy.dev/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://imorchy.dev/approvals</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://imorchy.dev/how-it-works</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://imorchy.dev/agent-builder</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://imorchy.dev/workspaces</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://imorchy.dev/huddles</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://imorchy.dev/agents/miles</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://imorchy.dev/agents/sadie</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://imorchy.dev/agents/grant</loc>
+    <lastmod>2026-12-17</lastmod>
   </url>
   <url>
     <loc>https://imorchy.dev/client-workspaces</loc>
-    <lastmod>2026-11-25</lastmod>
-  </url>
-  <url>
-    <loc>https://imorchy.dev/agents</loc>
     <lastmod>2026-11-25</lastmod>
   </url>
   <url>
@@ -22,7 +46,7 @@
   </url>
   <url>
     <loc>https://imorchy.dev/privacy</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-17</lastmod>
   </url>
   <url>
     <loc>https://imorchy.dev/terms</loc>
@@ -30,7 +54,7 @@
   </url>
   <url>
     <loc>https://imorchy.dev/security</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-17</lastmod>
   </url>
   <url>
     <loc>https://imorchy.dev/data-privacy</loc>
@@ -42,15 +66,11 @@
   </url>
   <url>
     <loc>https://imorchy.dev/pricing</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-17</lastmod>
   </url>
   <url>
-    <loc>https://imorchy.dev/ai-agents-for-business</loc>
-    <lastmod>2026-11-25</lastmod>
-  </url>
-  <url>
-    <loc>https://imorchy.dev/ai-employees</loc>
-    <lastmod>2026-11-25</lastmod>
+    <loc>https://imorchy.dev/faq</loc>
+    <lastmod>2026-12-17</lastmod>
   </url>
   <url>
     <loc>https://imorchy.dev/ai-agents-for-marketing</loc>

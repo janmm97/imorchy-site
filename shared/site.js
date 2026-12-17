@@ -35,23 +35,6 @@
     if (IO) new IntersectionObserver(es => es.forEach(e => sc.classList.toggle('off', user || !e.isIntersecting))).observe(sc);
   });
 
-  // film: sound toggle (only where Stella's audio film exists)
-  $$('[data-sound]').forEach(b => {
-    const v = b.closest('.stage').querySelector('video');
-    b.addEventListener('click', () => {
-      v.muted = !v.muted; b.setAttribute('aria-pressed', String(!v.muted));
-      b.querySelector('span').textContent = v.muted ? 'Sound on' : 'Sound off';
-      if (!v.muted) { held.delete(v); v.play().catch(() => {}); const p = b.closest('.stage').querySelector('.pause'); p && setPause(p, false, 'film'); }
-    });
-  });
-
-  // logo marquee pause
-  $$('[data-mq]').forEach(b => {
-    const mq = document.getElementById(b.dataset.mq);
-    if (reduce) { mq.classList.add('paused'); setPause(b, true, 'logo scroll'); }
-    b.addEventListener('click', () => { const p = !mq.classList.contains('paused'); mq.classList.toggle('paused', p); setPause(b, p, 'logo scroll'); });
-  });
-
   // spotlight + subtle tilt on cards (fine pointer, motion allowed)
   if (fine && !reduce) {
     $$('.bx,.spot').forEach(el => {
@@ -79,36 +62,47 @@
   });
 
   // tabs (roving, arrow keys)
-  $$('[role=tablist]').forEach(tl => {
+  $$('[role=tablist]:not(#s-demo *)').forEach(tl => {
     const tabs = $$('[role=tab]', tl);
     const sel = t => { tabs.forEach(x => { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute('aria-controls')).hidden = !on; }); };
     tabs.forEach((t, i) => { t.addEventListener('click', () => sel(t)); t.addEventListener('keydown', e => { const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!k) return; e.preventDefault(); const n = tabs[(i + k + tabs.length) % tabs.length]; sel(n); n.focus(); }); });
   });
 
-  // pricing: monthly / yearly
-  const bill = $$('.bill button');
-  bill.forEach(b => b.addEventListener('click', () => {
-    const y = b.dataset.b === 'y';
-    bill.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    $$('.plan').forEach(p => {
-      const has = p.dataset.y; const show = y && has;
-      p.querySelector('.amt').textContent = show ? p.dataset.y : p.dataset.m;
-      p.querySelector('.unit').textContent = show ? '/yr' : '/mo';
-      p.querySelector('.per').textContent = y ? (has ? '2 months free' : 'Monthly only') : (has ? 'or $' + p.dataset.y.slice(1) + ' a year' : 'Monthly only');
-      const go = p.querySelector('a[href*="interval="]'); if (go) go.href = go.getAttribute('href').replace(/interval=\w+/, 'interval=' + (show ? 'year' : 'month'));
+  // pricing: monthly / yearly (radiogroup; both prices are in the HTML, JS only shows one)
+  const bill = $$('.bw-seg[role="radiogroup"] [role="radio"]');
+  const pick = (b) => {
+    const y = b.dataset.bill === 'year';
+    bill.forEach(x => { const on = x === b; x.setAttribute('aria-checked', String(on)); x.tabIndex = on ? 0 : -1; });
+    $$('.plan').forEach(p => { // a card (li.plan) and its compare-table column share data-name
+      const has = 'y' in p.dataset; const show = y && has;
+      const els = [p, ...$$('.bw-cmp-plan').filter(h => h.dataset.name === p.dataset.name)];
+      els.forEach(el => {
+        el.querySelectorAll('[data-bill]').forEach(e => { e.hidden = e.dataset.bill !== (show ? 'year' : 'month'); });
+        el.querySelectorAll('[data-when]').forEach(e => { e.hidden = e.dataset.when !== (y ? 'year' : 'month'); });
+        if (has) el.querySelectorAll('a[href*="interval="]').forEach(go => { go.href = go.getAttribute('href').replace(/interval=\w+/, 'interval=' + (show ? 'year' : 'month')); });
+      });
     });
-  }));
-
-  // credits meter
-  $$('.meter').forEach(m => {
-    const r = m.querySelector('input'), out = m.querySelector('output'), msg = m.querySelector('.m-msg'), bar = m.querySelector('.bar');
-    const upd = () => {
-      const v = +r.value; bar.style.setProperty('--v', v + '%'); out.textContent = v + '% used';
-      const s = v >= 100 ? 'stop' : v >= 80 ? 'warn' : 'ok'; m.dataset.s = s;
-      msg.textContent = s === 'stop' ? 'Paused. AI work stops until next month or you upgrade. Nothing is charged extra.' : s === 'warn' ? 'Heads-up sent at 80%. Your agents keep working.' : 'All good. Your agents are working.';
-    };
-    r.addEventListener('input', upd); upd();
+  };
+  bill.forEach((b, i) => {
+    b.addEventListener('click', () => pick(b));
+    b.addEventListener('keydown', e => {
+      const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return;
+      e.preventDefault(); const n = bill[(i + d + bill.length) % bill.length]; n.focus(); pick(n);
+    });
   });
+
+  // credits estimate: the wording lives in the HTML data attributes
+  const cr = $('#s-cr'), crOut = $('#s-cr-out');
+  if (cr && crOut) {
+    const plans = $$('.plan[data-cr]');
+    const upd = () => {
+      const v = +cr.value, n = Number(v).toLocaleString('en-US');
+      const p = plans.find(x => +x.dataset.cr >= v) || plans[plans.length - 1];
+      cr.setAttribute('aria-valuetext', (cr.dataset.valuetext || '{v}').replace('{v}', n));
+      crOut.querySelector('span').innerHTML = crOut.dataset.fit.replace('{v}', n).replace('{n}', p.dataset.name).replace('{m}', p.dataset.m).replace('{soon}', 'soon' in p.dataset ? crOut.dataset.soon : '');
+    };
+    cr.addEventListener('input', upd);
+  }
 
   // apps filter
   $$('[data-filter]').forEach(inp => {
@@ -119,4 +113,40 @@
       out.textContent = n ? `${n} shown` : 'Not listed here. 1,100+ apps connect through One.';
     });
   });
+
+  // header: two menus and the phone sheet (markup from header() in build.mjs)
+  const head = document.querySelector('.s-head'), burger = head && head.querySelector('.s-burger');
+  if (burger) {
+    const btns = $$('[aria-controls]', head), panel = b => document.getElementById(b.getAttribute('aria-controls'));
+    const isOpen = b => b.getAttribute('aria-expanded') === 'true';
+    const set = (b, open) => {
+      b.setAttribute('aria-expanded', String(open));
+      panel(b).hidden = !open;
+      if (b === burger) b.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    };
+    const closeAll = () => btns.forEach(b => set(b, false));
+    btns.forEach(b => b.addEventListener('click', () => {
+      const open = !isOpen(b);
+      closeAll();
+      set(b, open);
+      (open ? panel(b).querySelector('a') : b).focus();
+    }));
+    document.addEventListener('click', e => { if (!btns.some(b => b.contains(e.target) || panel(b).contains(e.target))) closeAll(); });
+    document.addEventListener('keydown', e => {
+      const b = btns.find(isOpen);
+      if (!b) return;
+      if (e.key === 'Escape') { set(b, false); b.focus(); }
+      // the sheet covers the page, so Tab goes round between it and its button
+      if (e.key === 'Tab' && b === burger) {
+        const last = $$('a', panel(b)).pop(), from = document.activeElement;
+        if (e.shiftKey ? from === b : from === last) { e.preventDefault(); (e.shiftKey ? last : b).focus(); }
+      }
+    });
+    // tabbing out of a menu closes it
+    head.addEventListener('focusout', e => {
+      const b = btns.find(isOpen);
+      if (b && b !== burger && e.relatedTarget && e.relatedTarget !== b && !panel(b).contains(e.relatedTarget)) set(b, false);
+    });
+    matchMedia('(min-width:900px)').addEventListener('change', closeAll);
+  }
 })();

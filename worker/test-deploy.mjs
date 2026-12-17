@@ -79,8 +79,8 @@ assert.equal(TYPES[".txt"], "text/plain; charset=utf-8", "security.txt is served
 for (const p of ["/styles.css", "/js/main.mjs", "/fonts/JetBrainsMono-Bold.woff2", "/assets/orchy-main.svg", "/assets/logos/tools/github.svg", "/assets/og-image.png", "/assets/orchy-main-500.webp", "/assets/orchy-icon-64.png", "/shared/site.css", "/shared/site.js", "/shared/fonts/JetBrainsMono-Bold.woff2", "/shared/logos/slack.svg", "/shared/og/home.png", "/shared/media/home-film-poster.webp", "/shared/orchy-main-128.webp"])
   assert.ok(!workerFirst(p), `${p} should skip the Worker`);
 // Every file on disk: root pages (.html, .xml, .txt), blog posts and the compare and alternatives pages
-// (blog/, compare/, alternatives/ *.html), .well-known files and videos reach the Worker, every other file skips it.
-const page = (rel) => /^([^/]+\.(html|xml|txt)|(blog|compare|alternatives)\/[^/]+\.html)$/.test(rel) || rel.startsWith(".well-known/") || /\.(mp4|webm)$/.test(rel);
+// (blog/, compare/, alternatives/, agents/ *.html), .well-known files and videos reach the Worker, every other file skips it.
+const page = (rel) => /^([^/]+\.(html|xml|txt)|(blog|compare|alternatives|agents)\/[^/]+\.html)$/.test(rel) || rel.startsWith(".well-known/") || /\.(mp4|webm)$/.test(rel);
 for (const rel of files) assert.equal(workerFirst("/" + rel), page(rel), `/${rel} should ${page(rel) ? "reach" : "skip"} the Worker`);
 const exts = [...new Set(files.filter((f) => f.startsWith("assets/")).map((f) => path.extname(f)))].sort();
 assert.ok(files.includes("BingSiteAuth.xml"), "Bing Webmaster verification file is in the repo root at its exact case");

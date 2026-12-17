@@ -35,7 +35,7 @@ async function video(request, env, url, ext) {
 }
 
 /** Retired v3 pages (Ruby's v4 redirect map, L2): every spelling answers one 301 to the homepage. */
-const RETIRED = /^\/(?:local|claude-code-orchestrator)(?:\.html|\/)?$/;
+const RETIRED = /^\/(?:local|claude-code-orchestrator|agents|ai-agents-for-business|ai-employees)(?:\.html|\/)?$/;
 /** Where the "Get started" CTA lands (sign-up). `from` (the page section) is passed on so the app can count sign-ups per CTA. */
 export const SIGN_UP = "https://app.imorchy.dev/";
 const SECTION = /^[a-z0-9-]{1,40}$/;
@@ -69,7 +69,15 @@ async function route(request, env, url) {
   if (ext && ["GET", "HEAD"].includes(request.method)) return video(request, env, url, ext);
   // Google Search Console's verification file must answer 200 at its .html path; static assets would redirect it to the bare name.
   if (/^\/google[0-9a-f]+\.html$/.test(url.pathname)) return env.ASSETS.fetch(url.origin + url.pathname.slice(0, -5));
-  return env.ASSETS.fetch(request);
+  return notFoundPage(request, env, await env.ASSETS.fetch(request));
+}
+
+/** A page or file that isn't there: the site's 404 page with a real 404 status, else the asset's own answer. */
+async function notFoundPage(request, env, res) {
+  if (res.status !== 404 || !["GET", "HEAD"].includes(request.method)) return res;
+  const page = await env.ASSETS.fetch(new URL("/404", request.url).href);
+  if (!page.ok) return res;
+  return new Response(request.method === "HEAD" ? null : page.body, { status: 404, headers: page.headers });
 }
 
 export default {
