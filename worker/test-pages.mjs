@@ -48,7 +48,7 @@ const sitePages = pages.filter((p) => p !== "404.html");
 const read = (page) => fs.readFileSync(SITE + page, "utf8");
 const pathOf = (page) => (page === "index.html" ? "/" : "/" + page.replace(/\.html$/, ""));
 assert.ok(pages.includes("index.html"));
-assert.equal(pages.length, 32, "the 32 site pages");
+assert.equal(pages.length, 29, "the 29 site pages");
 
 // ── search markup backed by the page: FAQ parity, prices, no GitHub, no open-licence claim ──
 const pricing = read("pricing.html");
