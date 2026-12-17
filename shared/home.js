@@ -194,4 +194,19 @@
 
   // app rows: a tap stops or restarts the loop (hover and keyboard focus stop it in the CSS)
   document.querySelectorAll('.bw-mq').forEach(m => m.addEventListener('click', () => m.classList.toggle('held')));
+  // agent pages: copy the prompt; if the browser blocks it, leave the text selected for Ctrl+C
+  const cp = $('#s-copy'), cpT = $('#s-prompt'), cpS = $('#s-copy-st');
+  if (cp && cpT && cpS) {
+    let t;
+    const label = ok => { cp.innerHTML = `${ic(ok ? 'check' : 'copy')}<span>${ok ? 'Copied' : 'Copy the prompt'}</span>`; };
+    const done = ok => {
+      clearTimeout(t); label(ok);
+      cpS.textContent = ok ? 'Prompt copied. Paste it into your AI Agent Builder.' : 'Your browser blocked the copy. The text is selected: press Ctrl+C, or ⌘C on a Mac.';
+      if (ok) t = setTimeout(() => label(false), 4000); else { cpT.focus(); cpT.select(); }
+    };
+    cp.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(cpT.value); done(true); }
+      catch { cpT.select(); let ok = false; try { ok = document.execCommand('copy'); } catch {} done(ok); }
+    });
+  }
 })();
