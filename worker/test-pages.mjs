@@ -153,8 +153,8 @@ assert.ok(sized >= 2, "the blog cover <img>s are size-checked");
 assert.ok(read("security.html").includes('href="/.well-known/security.txt"'), "security.html links /.well-known/security.txt");
 ok(`no direct app links in page bodies; ${sized} WebP <img>s match their file's aspect ratio; /security links security.txt`);
 
-// /local and /claude-code-orchestrator are retired: the Worker 301s them home (test-urls.mjs), so no file ships.
-for (const gone of ["local", "claude-code-orchestrator"]) assert.ok(!pages.includes(`${gone}.html`), `${gone}.html is retired`);
+// /local, /claude-code-orchestrator, /agents, /ai-agents-for-business and /ai-employees are retired: the Worker 301s them home (test-urls.mjs), so no file ships.
+for (const gone of ["local", "claude-code-orchestrator", "agents", "ai-agents-for-business", "ai-employees"]) assert.ok(!pages.includes(`${gone}.html`), `${gone}.html is retired`);
 ok(`all ${pages.length} pages: one H1, self-canonical, og image, unique title and description, own scripts only, in the sitemap, CTAs via /go/start`);
 
 // ── /pricing (Jan, 2026-11-24): four plans as text; each card passes its plan to the app's picker through

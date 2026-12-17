@@ -1,4 +1,12 @@
 User-agent: *
 Disallow: /go/
 
+User-agent: GPTBot
+Allow: /
+Disallow: /go/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /go/
+
 Sitemap: https://imorchy.dev/sitemap.xml
