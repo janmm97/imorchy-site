@@ -69,7 +69,15 @@ async function route(request, env, url) {
   if (ext && ["GET", "HEAD"].includes(request.method)) return video(request, env, url, ext);
   // Google Search Console's verification file must answer 200 at its .html path; static assets would redirect it to the bare name.
   if (/^\/google[0-9a-f]+\.html$/.test(url.pathname)) return env.ASSETS.fetch(url.origin + url.pathname.slice(0, -5));
-  return env.ASSETS.fetch(request);
+  return notFoundPage(request, env, await env.ASSETS.fetch(request));
+}
+
+/** A page or file that isn't there: the site's 404 page with a real 404 status, else the asset's own answer. */
+async function notFoundPage(request, env, res) {
+  if (res.status !== 404 || !["GET", "HEAD"].includes(request.method)) return res;
+  const page = await env.ASSETS.fetch(new URL("/404", request.url).href);
+  if (!page.ok) return res;
+  return new Response(request.method === "HEAD" ? null : page.body, { status: 404, headers: page.headers });
 }
 
 export default {

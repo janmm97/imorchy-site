@@ -68,30 +68,37 @@
     tabs.forEach((t, i) => { t.addEventListener('click', () => sel(t)); t.addEventListener('keydown', e => { const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!k) return; e.preventDefault(); const n = tabs[(i + k + tabs.length) % tabs.length]; sel(n); n.focus(); }); });
   });
 
-  // pricing: monthly / yearly
-  const bill = $$('.bill button');
-  bill.forEach(b => b.addEventListener('click', () => {
-    const y = b.dataset.b === 'y';
-    bill.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  // pricing: monthly / yearly (radiogroup; both prices are in the HTML, JS only shows one)
+  const bill = $$('.bw-seg[role="radiogroup"] [role="radio"]');
+  const pick = (b) => {
+    const y = b.dataset.bill === 'year';
+    bill.forEach(x => { const on = x === b; x.setAttribute('aria-checked', String(on)); x.tabIndex = on ? 0 : -1; });
     $$('.plan').forEach(p => {
-      const has = p.dataset.y; const show = y && has;
-      p.querySelector('.amt').textContent = show ? p.dataset.y : p.dataset.m;
-      p.querySelector('.unit').textContent = show ? '/yr' : '/mo';
-      p.querySelector('.per').textContent = y ? (has ? '2 months free' : 'Monthly only') : (has ? 'or $' + p.dataset.y.slice(1) + ' a year' : 'Monthly only');
+      const has = 'y' in p.dataset; const show = y && has;
+      p.querySelectorAll('.bw-price[data-bill]').forEach(e => { e.hidden = e.dataset.bill !== (show ? 'year' : 'month'); });
       const go = p.querySelector('a[href*="interval="]'); if (go) go.href = go.getAttribute('href').replace(/interval=\w+/, 'interval=' + (show ? 'year' : 'month'));
     });
-  }));
-
-  // credits meter
-  $$('.meter').forEach(m => {
-    const r = m.querySelector('input'), out = m.querySelector('output'), msg = m.querySelector('.m-msg'), bar = m.querySelector('.bar');
-    const upd = () => {
-      const v = +r.value; bar.style.setProperty('--v', v + '%'); out.textContent = v + '% used';
-      const s = v >= 100 ? 'stop' : v >= 80 ? 'warn' : 'ok'; m.dataset.s = s;
-      msg.textContent = s === 'stop' ? 'Paused. AI work stops until next month or you upgrade. Nothing is charged extra.' : s === 'warn' ? 'Heads-up sent at 80%. Your agents keep working.' : 'All good. Your agents are working.';
-    };
-    r.addEventListener('input', upd); upd();
+  };
+  bill.forEach((b, i) => {
+    b.addEventListener('click', () => pick(b));
+    b.addEventListener('keydown', e => {
+      const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return;
+      e.preventDefault(); const n = bill[(i + d + bill.length) % bill.length]; n.focus(); pick(n);
+    });
   });
+
+  // credits estimate: the wording lives in the HTML data attributes
+  const cr = $('#s-cr'), crOut = $('#s-cr-out');
+  if (cr && crOut) {
+    const plans = $$('.plan[data-cr]');
+    const upd = () => {
+      const v = +cr.value, n = Number(v).toLocaleString('en-US');
+      const p = plans.find(x => +x.dataset.cr >= v) || plans[plans.length - 1];
+      cr.setAttribute('aria-valuetext', (cr.dataset.valuetext || '{v}').replace('{v}', n));
+      crOut.querySelector('span').innerHTML = crOut.dataset.fit.replace('{v}', n).replace('{n}', p.dataset.name).replace('{m}', p.dataset.m).replace('{soon}', 'soon' in p.dataset ? crOut.dataset.soon : '');
+    };
+    cr.addEventListener('input', upd);
+  }
 
   // apps filter
   $$('[data-filter]').forEach(inp => {
